@@ -26,6 +26,7 @@ function load(data) {
     clearResult()
 }
 function draw({nodes,links,users},result) {
+    const degrees = nodeDegrees({nodes,links})
     const layers = [...new Set(nodes.map(n=>n[1]))].sort((a,b)=>a-b)
     const cols = layers.map(k=>nodes.filter(n=>n[1]===k))
     const h = Math.max(320,users.length*44,...cols.map(c=>c.length*95))
@@ -36,9 +37,10 @@ function draw({nodes,links,users},result) {
         const x=65+i*222, y=(j+0.5)*h/col.length
         pos.set(id,[x,y])
         const used=result.ports[nodes.findIndex(n=>n[0]===id)]
-        shapes += `<rect x="${x-52}" y="${y-24}" width="104" height="48" rx="11" fill="${layer?'#163a57':'#08695e'}"/>
-        <text x="${x}" y="${y-4}" fill="white">${layer?'Узел':'Шлюз'} ${id}</text>
-        <text x="${x}" y="${y+13}" fill="white">${format(used)}/${cap}</text>`
+        shapes += `<rect x="${x-52}" y="${y-32}" width="104" height="64" rx="11" fill="${layer?'#163a57':'#08695e'}"/>
+        <text x="${x}" y="${y-13}" fill="white">${layer?'Узел':'Шлюз'} ${id}</text>
+        <text x="${x}" y="${y+3}" fill="white">Степень ${degrees.get(id)}</text>
+        <text x="${x}" y="${y+19}" fill="white">${format(used)}/${cap}</text>`
     }))
     function line([x,y],[a,b],flow,cap,label) {
         const color = flow<0.00001?'#c6d3dc':flow>=cap*.9?'#d46828':'#149482'
@@ -109,6 +111,7 @@ function generate() {
 }
 el('random').onclick=generate
 el('run').onclick=()=>calculate()
+el('degreeDemo').onclick=()=>{load(degreeThreeExample());calculate()}
 el('demo').onclick=()=>{load(example());calculate()}
 for (const id of [...fields,'limit']) el(id).oninput=clearResult
 el('upload').onchange=async event=>{

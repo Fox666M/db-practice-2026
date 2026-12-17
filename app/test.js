@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const {example,solve} = require('./flow.js')
+const {example,solve,degreeThreeExample,nodeDegrees} = require('./flow.js')
 const data=example()
 function check(net,expected,limit=false) {
     const r=solve(net,limit)
@@ -18,5 +18,9 @@ assert.throws(()=>solve(data), /невыполнимы/)
 const simple={nodes:[[1,0,100,80]],links:[],users:[[1,1,10,20],[2,1,10,90]]}
 check(simple,[70,40,80])
 check(simple,[20,20,80],true)
-console.log('6 проверок пройдено')
+const demo=degreeThreeExample()
+check(demo,[2900,1500,3000])
+assert.ok(demo.nodes.every(([id])=>nodeDegrees(demo).get(id)===3))
+assert.deepEqual([...nodeDegrees({nodes:[[7],[9],[12],[15]],links:[[7,9],[9,12]]}).values()],[1,2,1,0])
+console.log('7 сценариев расчёта и 2 проверки степеней пройдены')
 

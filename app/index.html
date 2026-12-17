@@ -21,6 +21,7 @@ table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:6px;bor
 <h1>Пропускная способность сети</h1>
 <div class="row">
 <button id="demo">Пример из конспекта</button>
+<button id="degreeDemo">Пример со степенью 3</button>
 <label>Узлы <input id="size" type="number" min="6" max="40" value="10"></label>
 <label>Абоненты <input id="count" type="number" min="1" max="50" value="9"></label>
 <button id="random">Создать сеть</button>
@@ -33,11 +34,11 @@ table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:6px;bor
 <p id="error" role="alert"></p>
 <div class="grid">
 <div>Оптимистическая оценка<b id="optimistic">—</b></div>
-<div>Гарантия каждому<b id="realistic">—</b></div>
+<div>Реалистическая оценка (гарантия каждому)<b id="realistic">—</b></div>
 <div>Суммарный поток<b id="total">—</b></div>
 </div>
 <div id="chart"></div>
-<small>Поток / ёмкость · зелёный — есть запас, оранжевый — загрузка от 90%, серый — нет потока. А — абонент.</small>
+<small>Степень узла учитывает входящие и исходящие межузловые линии. Поток / ёмкость · зелёный — есть запас, оранжевый — загрузка от 90%, серый — нет потока. А — абонент.</small>
 </section>
 <details open><summary>Параметры сети</summary>
 <p>Одна строка на объект. Добавляйте и удаляйте строки, разделяйте числа пробелами. Слой 0 — шлюзы. После правок нажмите «Рассчитать».</p>

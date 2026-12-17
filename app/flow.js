@@ -7,6 +7,25 @@ function example() {
     return {nodes, links:links.map(pair=>[...pair,1500]), users}
 }
 
+function degreeThreeExample() {
+    const nodes = [0,1,1,1,2,2,2,2,3,3,3,4].map((layer,i)=>
+        [i+1,layer,3000,i===0 ? 3000 : 0])
+    const links = [[1,2],[1,3],[1,4],
+        [2,5],[2,6],[3,6],[3,7],[4,7],[4,8],
+        [5,9],[5,10],[6,9],[7,11],[8,10],[8,11],
+        [9,12],[10,12],[11,12]]
+    return {nodes,links:links.map(pair=>[...pair,1000]),users:[[1,12,100,3000],[2,12,100,3000]]}
+}
+
+function nodeDegrees({nodes,links}) {
+    const degrees = new Map(nodes.map(([id])=>[id,0]))
+    for (const [from,to] of links) {
+        degrees.set(from,degrees.get(from)+1)
+        degrees.set(to,degrees.get(to)+1)
+    }
+    return degrees
+}
+
 function validate({nodes,links,users}) {
     for (const [rows,size] of [[nodes,4],[links,3],[users,4]]) {
         if (!Array.isArray(rows) || rows.length > 500 || rows.some(row =>
@@ -103,4 +122,4 @@ function solve(data, limited=false) {
         best,flows,lines:net.lines.map(e=>e.back.left),ports:net.ports.map(e=>e.back.left)}
 }
 
-if (typeof module !== 'undefined') module.exports = {solve,example}
+if (typeof module !== 'undefined') module.exports = {solve,example,degreeThreeExample,nodeDegrees}
