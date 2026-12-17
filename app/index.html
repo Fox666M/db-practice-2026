@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пропускная способность сети</title>
+<style>
+*{box-sizing:border-box}body{font:15px system-ui;color:#162e46;background:#f1f5f8;max-width:1280px;margin:auto;padding:20px}
+section,details{background:white;margin:14px 0;padding:18px;border-radius:14px;border:1px solid #d8e3eb}
+h1{font-size:clamp(21px,4vw,32px);letter-spacing:-1px;margin:6px 0 16px}
+button,.file{font:inherit;font-weight:600;border:0;background:#e0ecf3;color:#143955;padding:9px 14px;border-radius:8px;cursor:pointer}
+button:hover,.file:hover{background:#c1dfed}#run{background:#08695e;color:white}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+b{display:block;font-size:28px;color:#08695e}small,p{color:#50667b}
+textarea{width:100%;height:220px;border:1px solid #b8cad6;padding:10px;border-radius:6px;font:15px/1.6 monospace}
+input[type=number]{width:64px;padding:6px}summary{cursor:pointer;font-weight:bold}
+#chart{overflow:auto}svg{display:block;margin:auto}#error{color:#ac351e;font-weight:bold}
+table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:6px;border-bottom:1px solid #d8e3eb}
+</style>
+<header>ПРАКТИКА 05  /  <span id="mode">Локальный режим</span></header>
+<h1>Пропускная способность сети</h1>
+<div class="row">
+<button id="demo">Пример из конспекта</button>
+<label>Узлы <input id="size" type="number" min="6" max="40" value="10"></label>
+<label>Абоненты <input id="count" type="number" min="1" max="50" value="9"></label>
+<button id="random">Создать сеть</button>
+<label class="file">Загрузить JSON<input id="upload" type="file" accept=".json" hidden></label>
+<button id="save">Скачать JSON</button></div>
+<section>
+<div class="row"><button id="run">Рассчитать</button>
+<label><input type="checkbox" id="limit"> Ограничить скорость запросом</label>
+<span>Все скорости в Мбит/с</span></div>
+<p id="error" role="alert"></p>
+<div class="grid">
+<div>Оптимистическая оценка<b id="optimistic">—</b></div>
+<div>Гарантия каждому<b id="realistic">—</b></div>
+<div>Суммарный поток<b id="total">—</b></div>
+</div>
+<div id="chart"></div>
+<small>Поток / ёмкость · зелёный — есть запас, оранжевый — загрузка от 90%, серый — нет потока. А — абонент.</small>
+</section>
+<details open><summary>Параметры сети</summary>
+<p>Одна строка на объект. Добавляйте и удаляйте строки, разделяйте числа пробелами. Слой 0 — шлюзы. После правок нажмите «Рассчитать».</p>
+<div class="grid">
+<label>Узлы<br><small>ID · слой · мощность · канал в Интернет</small><textarea id="nodes" spellcheck="false"></textarea></label>
+<label>Линии<br><small>Откуда · куда · ёмкость</small><textarea id="links" spellcheck="false"></textarea></label>
+<label>Абоненты<br><small>ID · узел · минимум · запрос</small><textarea id="users" spellcheck="false"></textarea></label>
+</div></details>
+<details><summary>Скорости абонентов</summary><div id="speeds"></div></details>
+<details><summary>История расчётов · последние 20</summary><div id="history"></div></details>
+<script src="flow.js"></script><script src="ui.js"></script>
+</html>
