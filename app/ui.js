@@ -40,17 +40,20 @@ function draw({nodes,links,users},result) {
         const x=65+i*222, y=(j+0.5)*h/col.length
         pos.set(id,[x,y])
         const used=result.ports[nodes.findIndex(n=>n[0]===id)]
-        shapes += `<rect x="${x-52}" y="${y-32}" width="104" height="64" rx="11" fill="${layer?'#163a57':'#08695e'}"/>
+        shapes += `<g data-node="${id}"><title>Изменить мощность узла ${id}</title><rect x="${x-52}" y="${y-32}" width="104" height="64" rx="11" fill="${layer?'#163a57':'#08695e'}"/>
         <text x="${x}" y="${y-13}" fill="white">${layer?'Узел':'Шлюз'} ${id}</text>
         <text x="${x}" y="${y+3}" fill="white">Степень ${degrees.get(id)}</text>
-        <text x="${x}" y="${y+19}" fill="white">${format(used)}/${cap}</text>`
+        <text x="${x}" y="${y+19}" fill="white">${format(used)}/${cap}</text></g>`
     }))
-    function line([x,y],[a,b],flow,cap,label) {
+    const maxCap = Math.max(1,...links.map(row=>row[2]))
+    function line([x,y],[a,b],flow,cap,index) {
+        const label = Number.isInteger(index)
+        if (label) paths += `<g data-link="${index}"><title>Изменить линию ${links[index][0]} → ${links[index][1]}</title>`
         const color = flow<0.00001?'#c6d3dc':flow>=cap*.9?'#d46828':'#149482'
-        paths += `<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${color}" stroke-width="2.5"/>`
-        if (label) paths += `<text x="${(x+a)/2}" y="${(y+b)/2-4}" stroke="white" stroke-width="4" paint-order="stroke">${format(flow)}/${cap}</text>`
+        paths += `<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${color}" stroke-width="${label ? 1+4*cap/maxCap : 1.5}"/>`
+        if (label) paths += `<text x="${(x+a)/2}" y="${(y+b)/2-4}" stroke="white" stroke-width="4" paint-order="stroke">${format(flow)}/${cap}</text></g>`
     }
-    links.forEach(([a,b,c],i)=>line(pos.get(a),pos.get(b),result.lines[i],c,true))
+    links.forEach(([a,b,c],i)=>line(pos.get(a),pos.get(b),result.lines[i],c,i))
     users.forEach(([id,k,,request],i)=>{
         const y=(i+.5)*h/users.length
         line(pos.get(k),[w-150,y],result.flows[i],request,false)
@@ -60,6 +63,24 @@ function draw({nodes,links,users},result) {
     el('speeds').innerHTML='<table><tr><th>Абонент</th><th>Личный максимум</th><th>Вместе</th></tr>'+
         users.map(([id],i)=>`<tr><td>${id}</td><td>${format(result.best[i])}</td><td>${format(result.flows[i])}</td></tr>`).join('')+'</table>'
 }
+el('chart').onclick = event=>{
+    const item=event.target.closest('[data-node],[data-link]')
+    if (!item) return
+    const data=read()
+    const node=item.hasAttribute('data-node')
+    const row=node ? data.nodes.find(n=>n[0]===Number(item.dataset.node)) : data.links[item.dataset.link]
+    const name=node ? 'Узел '+row[0] : 'Линия '+row[0]+' → '+row[1]
+    const value=prompt(name+' — пропускная способность, Мбит/с',row[2])
+    if (value===null) return
+    if (!/^\d+$/.test(value.trim()) || Number(value)>10000000) {
+        el('error').textContent='Введите целое число от 0 до 10 000 000'
+        return
+    }
+    row[2]=Number(value)
+    load(data)
+    calculate()
+}
+
 function showHistory() {
     el('history').replaceChildren()
     for (const item of historyRows) {
