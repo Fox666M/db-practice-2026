@@ -8,7 +8,7 @@ try { historyRows = JSON.parse(localStorage.getItem('networkHistory')) || [] } c
 
 function clearResult() {
     for (const id of ['optimistic','realistic','total']) el(id).textContent='—'
-    for (const id of ['chart','speeds','error']) el(id).textContent=''
+    for (const id of ['chart','speeds','error','networkSummary']) el(id).textContent=''
 }
 function read() {
     const data = {}
@@ -27,6 +27,9 @@ function load(data) {
 }
 function draw({nodes,links,users},result) {
     const degrees = nodeDegrees({nodes,links})
+    const triples = [...degrees.values()].filter(d=>d===3).length
+    el('networkSummary').textContent =
+        `Узлов — ${nodes.length} · линий — ${links.length} · абонентов — ${users.length} · узлов степени 3 — ${triples} из ${nodes.length}`
     const layers = [...new Set(nodes.map(n=>n[1]))].sort((a,b)=>a-b)
     const cols = layers.map(k=>nodes.filter(n=>n[1]===k))
     const h = Math.max(320,users.length*44,...cols.map(c=>c.length*95))
